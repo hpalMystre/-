@@ -1,0 +1,31 @@
+#spring.application.name=virtual-goods-api
+server:
+  port: 8080 # ????
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 5MB
+  datasource:
+    # ??? root ? password ????? MySQL ?????
+    url: jdbc:mysql://localhost:3306/virtual_goods_db?useUnicode=true&characterEncoding=utf-8&serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      # password: ??redis??(???????)
+      database: 0
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml # Mapper XML ????
+  global-config:
+    db-config:
+      id-type: auto # ????????
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # ?????? SQL??????????
+    map-underscore-to-camel-case: true # ?????????? (? user_id ????? userId)
