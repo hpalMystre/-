@@ -4,10 +4,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.yc.virtualgoodsapi.entity.Order;
 import com.yc.virtualgoodsapi.vo.OrderVO;
 import java.util.List;
-import com.yc.virtualgoodsapi.vo.OrderVO;
-import org.springframework.stereotype.Service;
 
-@Service
 public interface OrderService extends IService<Order> {
     /**
      * 购买虚拟商品核心业务

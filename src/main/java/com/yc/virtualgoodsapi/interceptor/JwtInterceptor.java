@@ -17,14 +17,16 @@ public class JwtInterceptor implements HandlerInterceptor {
         // 1. 从 HTTP 请求头 (Header) 中获取名叫 "Authorization" 的令牌
         String token = request.getHeader("Authorization");
 
-        // 2. 检查前端有没有传 Token (前端规范一般会加上 "Bearer " 前缀，我们把它截取掉)
+        // 2. OPTIONS 预检请求直接放行，不校验 Token
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+
+        // 3. 检查前端有没有传 Token (前端规范一般会加上 "Bearer " 前缀，我们把它截取掉)
         if (StringUtils.hasText(token) && token.startsWith("Bearer ")) {
             token = token.substring(7); // 去掉前7个字符 "Bearer "，拿到真正的加密字符串
         }
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            return true; // 探路请求直接放行，不校验 Token
-        }
-        // 3. 如果连 Token 都没有，直接打回
+        // 4. 如果连 Token 都没有，直接打回
         if (!StringUtils.hasText(token)) {
             throw new RuntimeException("无权访问：请先登录！(缺少 Token)");
         }

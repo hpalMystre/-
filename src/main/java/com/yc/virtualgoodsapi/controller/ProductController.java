@@ -47,16 +47,24 @@ public class ProductController {
     }
     @PostMapping("/update")
     public Result<String> updateProduct(@RequestBody Product product) {
-        // 更新 MySQL 数据库里的商品信息（也就是把刚才的图片链接存进去）
         boolean success = productService.updateById(product);
-
         if (success) {
-            // 🔥 大厂核心细节：数据库更新了，必须把 Redis 里存的旧列表删掉！
-            // 否则大厅里显示的永远是旧数据！
             redisTemplate.delete("product:list:all");
             return Result.success("商品更新成功");
         }
         return Result.error("商品更新失败");
+    }
+
+    @io.swagger.v3.oas.annotations.Operation(summary = "商品浏览量+1", description = "用户查看商品详情时调用")
+    @PostMapping("/view")
+    public Result<String> incrementView(@RequestParam Long productId) {
+        Product product = productService.getById(productId);
+        if (product != null) {
+            product.setViews(product.getViews() + 1);
+            productService.updateById(product);
+            redisTemplate.delete("product:list:all");
+        }
+        return Result.success("ok");
     }
     @Operation(summary = "获取商品列表", description = "优先从 Redis 缓存读取数据，飞一样的速度！")
     /**

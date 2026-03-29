@@ -7,23 +7,22 @@ import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Spring MVC 全局配置类 (给系统分配拦截规则)
+ * Spring MVC 全局配置类
  */
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        // 把我们刚刚写的保安安排上岗
         registry.addInterceptor(new JwtInterceptor())
-                // 1. 拦截哪些路径？ (/** 代表拦截 /api 下的所有的请求)
+                // 拦截所有 /api/** 路径
                 .addPathPatterns("/api/**")
-                
-                // 2. 排除哪些路径？ (白名单：这些接口不登录也能访问)
+                // 白名单：无需登录即可访问
                 .excludePathPatterns(
-                        "/api/user/login",     // 登录接口自己肯定不能拦截，不然死循环了
-                        "/api/product/list",   // 游客也能看商品列表
-                        "/doc.html",           // 排除 Knife4j 接口文档相关路径
+                        "/api/user/login",      // 登录接口
+                        "/api/user/register",   // 注册接口
+                        "/api/product/list",    // 游客看商品列表
+                        "/doc.html",
                         "/webjars/**",
                         "/v3/api-docs/**",
                         "/swagger-resources/**"
@@ -36,5 +35,4 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("file:D:/v-shop-images/");
     }
-
 }

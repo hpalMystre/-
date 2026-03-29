@@ -116,4 +116,36 @@ public class AiController {
             return "AI 助手正在开小差，请稍后再试";
         }
     }
+
+    @Operation(summary = "AI 生成商品描述", description = "根据商品名称，AI 自动生成吸引人的卖点描述")
+    @PostMapping("/genDesc")
+    public Result<String> genDesc(@org.springframework.web.bind.annotation.RequestBody Map<String, String> body) throws IOException {
+        String productName = body.getOrDefault("productName", "");
+        if (productName.isEmpty()) return Result.error("商品名称不能为空");
+
+        String prompt = "你是一个电商文案专家。请为以下虚拟商品写一段简洁有力的商品卖点描述，" +
+                "要求：100字以内，突出正版授权、自动发货、安全可靠等特点，语气专业热情，不要使用emoji。\n" +
+                "商品名称：" + productName;
+
+        OkHttpClient client = new OkHttpClient();
+        String jsonPayload = "{" +
+                "\"model\": \"deepseek-chat\"," +
+                "\"messages\": [{" +
+                "\"role\": \"user\"," +
+                "\"content\": \"" + prompt.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\"" +
+                "}]}";
+
+        okhttp3.RequestBody requestBody = okhttp3.RequestBody.create(
+                jsonPayload, okhttp3.MediaType.parse("application/json; charset=utf-8"));
+        Request request = new Request.Builder()
+                .url(API_URL)
+                .post(requestBody)
+                .addHeader("Authorization", "Bearer " + API_KEY)
+                .build();
+
+        try (Response response = client.newCall(request).execute()) {
+            if (!response.isSuccessful()) return Result.error("AI 接口调用失败");
+            return Result.success(extractContent(response.body().string()));
+        }
+    }
 }
